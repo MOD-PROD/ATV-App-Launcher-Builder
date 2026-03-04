@@ -1,0 +1,20 @@
+{
+  "name": "atv-links-generator",
+  "version": "1.0.0",
+  "description": "PWA to generate custom Android TV launcher APKs",
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "build": "echo 'No build needed - static PWA'",
+    "test": "node scripts/test-apk-gen.js"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "sharp": "^0.33.0"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "engines": {
+    "node": ">=18.x"
+  }
+}

@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <meta name="description" content="Générateur d'APK lanceur pour Android TV" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <title>ATV Links Generator</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f1a;
+      --surface: #1a1a2e;
+      --surface2: #22223b;
+      --accent: #7c5cfc;
+      --accent2: #4cc9f0;
+      --success: #2ecc71;
+      --danger: #e74c3c;
+      --text: #e8e8f0;
+      --text-muted: #8888aa;
+      --border: #2e2e4e;
+      --radius: 12px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── Header ───────────────────────────────────────────────── */
+    header {
+      width: 100%;
+      background: linear-gradient(135deg, var(--surface) 0%, #16213e 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Main ─────────────────────────────────────────────────── */
+    main {
+      width: 100%;
+      max-width: 680px;
+      padding: 32px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* ── Cards ────────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .card-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent2);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Mode Selector ────────────────────────────────────────── */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mode-btn {
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      color: var(--text);
+    }
+
+    .mode-btn:hover { border-color: var(--accent); }
+
+    .mode-btn.active {
+      border-color: var(--accent);
+      background: rgba(124, 92, 252, 0.15);
+    }
+
+    .mode-btn .mode-icon { font-size: 1.6rem; display: block; margin-bottom: 6px; }
+    .mode-btn .mode-label { font-size: 0.78rem; font-weight: 600; }
+    .mode-btn .mode-desc { font-size: 0.68rem; color: var(--text-muted); margin-top: 3px; }
+
+    /* ── Form Fields ──────────────────────────────────────────── */
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    label .required { color: var(--accent); }
+    label .hint { font-weight: 400; color: var(--text-muted); font-size: 0.75rem; }
+
+    input[type="text"], input[type="url"] {
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.9rem;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    input:focus { border-color: var(--accent); }
+    input.error { border-color: var(--danger); }
+    input::placeholder { color: var(--text-muted); }
+
+    .field-error {
+      font-size: 0.75rem;
+      color: var(--danger);
+      display: none;
+    }
+
+    .field.has-error .field-error { display: block; }
+    .field.has-error input { border-color: var(--danger); }
+
+    /* ── Banner Upload ────────────────────────────────────────── */
+    .banner-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .banner-zone:hover, .banner-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(124, 92, 252, 0.05);
+    }
+
+    .banner-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .banner-preview {
+      display: none;
+      width: 100%;
+      max-width: 320px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin: 0 auto;
+    }
+
+    .banner-preview.visible { display: block; }
+
+    .banner-placeholder { color: var(--text-muted); font-size: 0.85rem; }
+    .banner-placeholder span { font-size: 2rem; display: block; margin-bottom: 6px; }
+    .banner-size { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── Conditional fields ───────────────────────────────────── */
+    .conditional { transition: opacity 0.2s, max-height 0.3s; overflow: hidden; }
+    .conditional.hidden { opacity: 0; max-height: 0; pointer-events: none; }
+    .conditional.visible { opacity: 1; max-height: 200px; }
+
+    /* ── Generate Button ──────────────────────────────────────── */
+    .btn-generate {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--accent), #5a3fd1);
+      border: none;
+      border-radius: var(--radius);
+      color: white;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-generate:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(124,92,252,0.4); }
+    .btn-generate:active { transform: translateY(0); }
+    .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── Progress / Status ────────────────────────────────────── */
+    #status-card {
+      display: none;
+      border-color: var(--accent);
+    }
+
+    #status-card.visible { display: block; }
+
+    .progress-bar-wrap {
+      background: var(--surface2);
+      border-radius: 100px;
+      height: 6px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 100px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Download Card ────────────────────────────────────────── */
+    #download-card { display: none; }
+    #download-card.visible { display: block; border-color: var(--success); }
+
+    .download-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .download-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(46, 204, 113, 0.15);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    .download-name { font-weight: 700; font-size: 1rem; }
+    .download-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    .btn-download {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--success), #27ae60);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-download:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(46,204,113,0.3); }
+
+    .install-hint {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: var(--surface2);
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .install-hint strong { color: var(--text); }
+
+    /* ── Error ────────────────────────────────────────────────── */
+    #error-card { display: none; border-color: var(--danger); }
+    #error-card.visible { display: block; }
+    .error-msg { font-size: 0.85rem; color: var(--danger); }
+
+    /* ── History ──────────────────────────────────────────────── */
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-item:last-child { border-bottom: none; }
+
+    .history-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 100px;
+      background: rgba(124, 92, 252, 0.2);
+      color: var(--accent);
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .history-name { font-size: 0.88rem; font-weight: 600; flex: 1; }
+    .history-time { font-size: 0.72rem; color: var(--text-muted); }
+    .history-dl { font-size: 0.75rem; color: var(--accent2); cursor: pointer; }
+
+    #history-empty { color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 8px 0; }
+
+    /* ── Toast ────────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 10px 20px;
+      font-size: 0.85rem;
+      transition: transform 0.3s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── Responsive ───────────────────────────────────────────── */
+    @media (max-width: 480px) {
+      .mode-grid { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">📺</div>
+  <div>
+    <h1>ATV Links Generator</h1>
+    <p>Créez des lanceurs APK personnalisés pour Android TV</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── Mode ─────────────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-title">⚡ Mode de lancement</div>
+    <div class="mode-grid">
+      <button class="mode-btn active" data-mode="url" onclick="setMode('url', this)">
+        <span class="mode-icon">🔗</span>
+        <span class="mode-label">URL</span>
+        <span class="mode-desc">Ouvre un lien web</span>
+      </button>
+      <button class="mode-btn" data-mode="apk" onclick="setMode('apk', this)">
+        <span class="mode-icon">📦</span>
+        <span class="mode-label">APK</span>
+        <span class="mode-desc">Lance une app installée</span>
+      </button>
+      <button class="mode-btn" data-mode="apkToUrl" onclick="setMode('apkToUrl', this)">
+        <span class="mode-icon">🔀</span>
+        <span class="mode-label">APK → URL</span>
+        <span class="mode-desc">App sinon web</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Config ───────────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-title">⚙️ Configuration</div>
+
+    <div class="field" id="field-appName">
+      <label>Nom de l'app <span class="required">*</span></label>
+      <input type="text" id="appName" placeholder="Mon Lanceur TV" maxlength="50" />
+      <span class="field-error">Le nom est requis (50 caractères max)</span>
+    </div>
+
+    <div class="field conditional visible" id="wrap-targetUrl">
+      <label>
+        URL cible <span class="required">*</span>
+        <span class="hint">— Intent Android ou URL https://</span>
+      </label>
+      <input type="text" id="targetUrl"
+        placeholder="intent://monsite.com/#Intent;scheme=https;end" />
+      <span class="field-error">URL requise pour ce mode</span>
+    </div>
+
+    <div class="field conditional hidden" id="wrap-targetApk">
+      <label>
+        Package APK <span class="required">*</span>
+        <span class="hint">— ex: com.google.android.youtube.tv</span>
+      </label>
+      <input type="text" id="targetApk" placeholder="com.example.myapp" />
+      <span class="field-error">Package requis pour ce mode</span>
+    </div>
+
+    <div class="field">
+      <label>Nom de version <span class="hint">— optionnel</span></label>
+      <input type="text" id="versionName" placeholder="1.0" maxlength="20" />
+    </div>
+  </div>
+
+  <!-- ── Banner ───────────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-title">🖼️ Bannière Android TV</div>
+    <div class="banner-zone" id="bannerZone">
+      <input type="file" id="bannerFile" accept="image/png,image/jpeg,image/webp"
+             onchange="handleBanner(this)" />
+      <img id="bannerPreview" class="banner-preview" alt="Aperçu bannière" />
+      <div class="banner-placeholder" id="bannerPlaceholder">
+        <span>🖼️</span>
+        Glissez une image ou cliquez pour choisir
+        <div class="banner-size">Format recommandé : 320×180 px (ratio 16:9)</div>
+      </div>
+    </div>
+    <div style="font-size:0.75rem; color:var(--text-muted); margin-top:8px;">
+      Laissez vide pour utiliser la bannière par défaut.
+    </div>
+  </div>
+
+  <!-- ── Generate ─────────────────────────────────────────────── -->
+  <button class="btn-generate" id="btnGenerate" onclick="generate()">
+    ⚡ Générer l'APK
+  </button>
+
+  <!-- ── Status ───────────────────────────────────────────────── -->
+  <div class="card" id="status-card">
+    <div class="card-title">🔄 Génération en cours…</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="status-msg" id="statusMsg">Préparation…</div>
+  </div>
+
+  <!-- ── Error ────────────────────────────────────────────────── -->
+  <div class="card" id="error-card">
+    <div class="card-title">❌ Erreur</div>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <!-- ── Download ─────────────────────────────────────────────── -->
+  <div class="card" id="download-card">
+    <div class="card-title">✅ APK prêt !</div>
+    <div class="download-info">
+      <div class="download-icon">📦</div>
+      <div>
+        <div class="download-name" id="dlName">—</div>
+        <div class="download-meta" id="dlMeta">—</div>
+      </div>
+    </div>
+    <a id="dlBtn" class="btn-download" download>
+      ⬇️ Télécharger l'APK
+    </a>
+    <div class="install-hint">
+      <strong>Comment installer sur Android TV ?</strong><br>
+      1. Copiez l'APK sur une clé USB ou utilisez l'app <strong>Downloader</strong><br>
+      2. Activez <em>Sources inconnues</em> dans les paramètres TV<br>
+      3. Installez l'APK → le raccourci apparaît sur l'écran d'accueil
+    </div>
+  </div>
+
+  <!-- ── History ──────────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-title">🕐 Historique de session</div>
+    <div id="history-list">
+      <div id="history-empty">Aucun APK généré dans cette session</div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let currentMode = 'url';
+let bannerBase64 = null;
+let sessionHistory = [];
+
+// ── Mode ───────────────────────────────────────────────────────────────────
+function setMode(mode, btn) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const showUrl = mode === 'url' || mode === 'apkToUrl';
+  const showApk = mode === 'apk' || mode === 'apkToUrl';
+
+  toggle('wrap-targetUrl', showUrl);
+  toggle('wrap-targetApk', showApk);
+}
+
+function toggle(id, show) {
+  const el = document.getElementById(id);
+  el.classList.toggle('visible', show);
+  el.classList.toggle('hidden', !show);
+}
+
+// ── Banner ─────────────────────────────────────────────────────────────────
+function handleBanner(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    bannerBase64 = e.target.result;
+    const preview = document.getElementById('bannerPreview');
+    preview.src = bannerBase64;
+    preview.classList.add('visible');
+    document.getElementById('bannerPlaceholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+// Drag & drop
+const bannerZone = document.getElementById('bannerZone');
+bannerZone.addEventListener('dragover', e => { e.preventDefault(); bannerZone.classList.add('drag-over'); });
+bannerZone.addEventListener('dragleave', () => bannerZone.classList.remove('drag-over'));
+bannerZone.addEventListener('drop', e => {
+  e.preventDefault();
+  bannerZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    document.getElementById('bannerFile').files = e.dataTransfer.files;
+    handleBanner({ files: [file] });
+  }
+});
+
+// ── Validation ─────────────────────────────────────────────────────────────
+function validate() {
+  let valid = true;
+
+  const appName = document.getElementById('appName').value.trim();
+  setFieldError('field-appName', !appName || appName.length > 50);
+  if (!appName) valid = false;
+
+  if (currentMode === 'url' || currentMode === 'apkToUrl') {
+    const url = document.getElementById('targetUrl').value.trim();
+    setFieldError('wrap-targetUrl', !url);
+    if (!url) valid = false;
+  }
+
+  if (currentMode === 'apk' || currentMode === 'apkToUrl') {
+    const apk = document.getElementById('targetApk').value.trim();
+    setFieldError('wrap-targetApk', !apk);
+    if (!apk) valid = false;
+  }
+
+  return valid;
+}
+
+function setFieldError(fieldId, hasError) {
+  document.getElementById(fieldId)?.classList.toggle('has-error', hasError);
+}
+
+// ── Generate ───────────────────────────────────────────────────────────────
+async function generate() {
+  if (!validate()) {
+    showToast('⚠️ Veuillez remplir les champs requis');
+    return;
+  }
+
+  // Reset UI
+  hideAll();
+  showCard('status-card');
+  setProgress(10, 'Préparation de la requête…');
+  document.getElementById('btnGenerate').disabled = true;
+
+  const payload = {
+    appName:     document.getElementById('appName').value.trim(),
+    targetUrl:   document.getElementById('targetUrl').value.trim(),
+    targetApk:   document.getElementById('targetApk').value.trim(),
+    versionName: document.getElementById('versionName').value.trim() || '1.0',
+    mode:        currentMode,
+    bannerBase64: bannerBase64 || null
+  };
+
+  try {
+    setProgress(30, 'Envoi au serveur…');
+
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    setProgress(70, 'Génération de l\'APK…');
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: 'Erreur serveur' }));
+      throw new Error(err.error + (err.details ? ': ' + err.details.join(', ') : ''));
+    }
+
+    setProgress(90, 'Finalisation…');
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const filename = `atv_${sanitize(payload.appName)}.apk`;
+    const sizeKb = Math.round(blob.size / 1024);
+
+    setProgress(100, 'Terminé !');
+
+    setTimeout(() => {
+      hideCard('status-card');
+      showDownload(filename, url, sizeKb, payload);
+      addHistory(payload, filename, url, sizeKb);
+    }, 500);
+
+  } catch (err) {
+    hideCard('status-card');
+    showCard('error-card');
+    document.getElementById('errorMsg').textContent = err.message || 'Erreur inconnue';
+    showToast('❌ Génération échouée');
+  } finally {
+    document.getElementById('btnGenerate').disabled = false;
+  }
+}
+
+// ── UI Helpers ─────────────────────────────────────────────────────────────
+function setProgress(pct, msg) {
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('statusMsg').textContent = msg;
+}
+
+function showCard(id) { document.getElementById(id).classList.add('visible'); }
+function hideCard(id) { document.getElementById(id).classList.remove('visible'); }
+
+function hideAll() {
+  ['status-card', 'error-card', 'download-card'].forEach(hideCard);
+}
+
+function showDownload(filename, url, sizeKb, payload) {
+  const modeLabels = { url: 'URL', apk: 'APK', apkToUrl: 'APK→URL' };
+  document.getElementById('dlName').textContent = filename;
+  document.getElementById('dlMeta').textContent =
+    `${sizeKb} Ko · Mode: ${modeLabels[payload.mode]} · App: "${payload.appName}"`;
+
+  const btn = document.getElementById('dlBtn');
+  btn.href = url;
+  btn.download = filename;
+  showCard('download-card');
+}
+
+function addHistory(payload, filename, url, sizeKb) {
+  const item = { payload, filename, url, sizeKb, time: new Date() };
+  sessionHistory.unshift(item);
+
+  const empty = document.getElementById('history-empty');
+  if (empty) empty.remove();
+
+  const list = document.getElementById('history-list');
+  const el = document.createElement('div');
+  el.className = 'history-item';
+  el.innerHTML = `
+    <span class="history-badge">${payload.mode}</span>
+    <span class="history-name">${payload.appName}</span>
+    <span class="history-time">${item.time.toLocaleTimeString()}</span>
+    <a class="history-dl" href="${url}" download="${filename}">⬇️</a>
+  `;
+  list.prepend(el);
+}
+
+function sanitize(str) {
+  return str.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── PWA install prompt ─────────────────────────────────────────────────────
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

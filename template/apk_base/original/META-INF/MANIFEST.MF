@@ -1,0 +1,29 @@
+Manifest-Version: 1.0
+
+Name: AndroidManifest.xml
+SHA1-Digest: tB86TYrbl1FtN/xzP7klC4AcRpQ=
+
+Name: classes.dex
+SHA1-Digest: 2XI81YyoS7h79rK/P76VXlf1gds=
+
+Name: res/drawable/ic_banner.png
+SHA1-Digest: pkokgWgFuS/u+ORuf4TKrbYgSsg=
+
+Name: res/mipmap-hdpi/ic_launcher.png
+SHA1-Digest: 130rggeIq9LLHpP2ykl59tkoxlg=
+
+Name: res/mipmap-mdpi/ic_launcher.png
+SHA1-Digest: 41wMOWb7gywTEXWj4iD4aE0blqg=
+
+Name: res/mipmap-xhdpi/ic_launcher.png
+SHA1-Digest: AhWef8ow7LaNdlCp/LsTlKvSSrc=
+
+Name: res/mipmap-xxhdpi/ic_launcher.png
+SHA1-Digest: 5KVKDEaiaqX3Tqg62wc3gSzvUOc=
+
+Name: res/mipmap-xxxhdpi/ic_launcher.png
+SHA1-Digest: 9kuBBL2xiOUSN6WPzIKdALaLSo0=
+
+Name: resources.arsc
+SHA1-Digest: KruPg6DjUEFXUghU+M+ZQCFqCdQ=
+
